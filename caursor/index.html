@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VERSUS — ディベートプラットフォーム</title>
+<link rel="stylesheet" href="style.css">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <header>
+    <script src="app.js"></script>
+    <div class="logo" onclick="showPage('home')" style="cursor:pointer">VER<span>SUS</span></div>
+    <div class="header-actions">
+      <span id="user-name-display" style="font-size:13px;color:var(--text2)"></span>
+    </div>
+  </header>
+
+  <!-- ===== HOME PAGE ===== -->
+  <div id="page-home" class="page active">
+    <div class="home-hero">
+      <div style="max-width:1200px;margin:0 auto;padding:0 0px;">
+        <h1 class="hero-title">
+          <span class="pro-word">肯定か</span>
+          <br><br>
+          <span class="con-word">反対か</span>
+          <span><font color="orange" size="16px">       by KOJIKOU </font></span>
+        </h1>
+        <p class="hero-sub">論じ、説得し、ときに納得し楽しもう<br>リアルタイムでのディベートが可能ドゥエス</p>
+        <div class="home-actions">
+          <button class="btn btn-primary" onclick="openCreateModal()">＋ ディベートを作成</button>
+          <button class="btn btn-ghost" onclick="showPage('join')">コードで参加</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="max-width:1200px;margin:0 auto;padding:0;flex:1">
+      <div class="tabs" id="home-tabs">
+        <div class="tab active" onclick="switchTab('public')">公開ディベート</div>
+        <div class="tab" onclick="switchTab('mine')">自分のディベート</div>
+      </div>
+
+      <div id="tab-public" style="padding:0 24px 24px">
+        <div class="section-label">進行中・投票受付中</div>
+        <div class="debates-grid" id="public-debates-grid"></div>
+      </div>
+
+      <div id="tab-mine" style="padding:0 24px 24px;display:none">
+        <div class="section-label">自分が作成したディベート</div>
+        <div class="debates-grid" id="mine-debates-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SETUP PAGE ===== -->
+  <div id="page-setup" class="page">
+    <div style="display:flex;align-items:center;justify-content:center;flex:1;padding:40px 24px">
+      <div class="join-box" style="max-width:400px">
+        <div style="font-family:var(--font-display);font-size:64px;letter-spacing:6px;color:var(--accent);line-height:1;margin-bottom:8px">VER<span style="color:var(--con)">SUS</span></div>
+        <div style="font-size:13px;color:var(--text3);margin-bottom:32px;font-weight:300">論じ、説得し、勝利をつかめ。</div>
+        <div class="form-group">
+          <label class="form-label">ぺんネーム <span style="color:var(--text3);font-weight:400;text-transform:none;letter-spacing:0">（8文字以内）</span></label>
+          <input type="text" class="form-input" id="setup-name-input"
+            placeholder="例: たろう"
+            maxlength="8"
+            oninput="updateSetupCounter(this)"
+            onkeydown="if(event.key==='Enter')confirmSetup()"
+            autofocus>
+          <div style="text-align:right;font-size:11px;color:var(--text3);margin-top:6px">
+            <span id="setup-name-counter">0</span> / 8
+          </div>
+        </div>
+        <button class="btn btn-primary" style="width:100%;padding:14px;font-size:15px" onclick="confirmSetup()">はじめる →</button>
+      </div>
+    </div>
+  </div>
+
+<!-- 参加する時 -->
+  <div id="page-join" class="page">
+    <div class="join-box">
+      <div class="join-title">JOIN</div>
+      <div class="form-group">
+        <label class="form-label">ルームコード</label>
+        <input type="text" class="form-input code-input" id="join-code-input"
+          placeholder="XXXX" maxlength="4">
+      </div>
+      <div style="display:flex;gap:10px;margin-top:8px">
+        <button class="btn btn-ghost" onclick="showPage('home')">戻る</button>
+        <button class="btn btn-primary" onclick="joinRoom()" style="flex:1">参加する</button>
+      </div>
+    </div>
+  </div>
+<!-- 作るときの -->
+  <div id="page-waiting" class="page">
+    <div class="waiting-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+        <div style="font-family:var(--font-display);font-size:28px;color:var(--accent)">WAITING ROOM</div>
+        <button class="btn btn-ghost btn-sm" onclick="showPage('home')">退出</button>
+      </div>
+      <div id="waiting-topic" style="font-size:16px;font-weight:700;margin-bottom:20px;padding:14px;background:var(--bg3);border-radius:8px;border:1px solid var(--border)"></div>
+      <div class="code-display">
+        <div class="code-hint">招待コード</div>
+        <div class="room-code" id="waiting-code">----</div>
+        <div class="code-hint">このコードを友達に共有してください</div>
+      </div>
+      <div style="margin-top:20px">
+        <div class="section-label">参加者</div>
+        <div class="waiting-list" id="waiting-participants"></div>
+      </div>
+      <div style="margin-top:20px;display:flex;gap:10px">
+        <button class="btn btn-ghost" onclick="togglePublic()" id="publish-btn">公開する</button>
+        <button class="btn btn-primary" onclick="startDebate()" id="start-btn" disabled style="flex:1">ディベートを開始</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== DEBATE PAGE ===== -->
+  <div id="page-debate" class="page">
+    <div class="debate-sidebar">
+      <div class="sidebar-top">
+        <button class="btn btn-ghost btn-sm" onclick="exitDebate()" style="margin-bottom:12px">← 戻る</button>
+        <div class="debate-topic-title" id="sidebar-topic"></div>
+        <div id="sidebar-status"></div>
+      </div>
+      <div class="team-section">
+        <div class="team-label pro">賛成派 </div>
+        <div id="team-pro-list"></div>
+      </div>
+      <div class="team-section">
+        <div class="team-label con">反対派 </div>
+        <div id="team-con-list"></div>
+      </div>
+      <div class="sidebar-vote">
+        <div class="section-label">投票結果</div>
+        <div class="vote-result">
+          <span class="vote-count-pro" id="vote-pro-count">PRO 0票</span>
+          <span class="vote-count-con" id="vote-con-count">CON 0票</span>
+        </div>
+        <div class="vote-bar">
+          <div class="vote-pro" id="vote-bar-pro" style="width:50%"></div>
+          <div class="vote-con" id="vote-bar-con" style="width:50%"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="debate-main">
+      <div class="debate-header">
+        <div class="status">
+          <div class="turn-indicator" id="turn-indicator"></div>
+        </div>
+        <div id="host-controls"></div>
+      </div>
+
+      <div class="chat-area" id="chat-area"></div>
+
+      <div id="input-section"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== CREATE MODAL ===== -->
+<div class="modal-overlay" id="create-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">CREATE</div>
+      <button class="modal-close" onclick="closeCreateModal()">×</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">あなたのニックネーム</label>
+      <input type="text" class="form-input" id="create-name" placeholder="例: デぃべたろう" maxlength="8">
+    </div>
+    <div class="form-group">
+      <label class="form-label">ディベートのお題</label>
+      <textarea class="form-textarea" id="create-topic" placeholder="例: AIは人間の仕事を奪うか？"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">モード</label>
+      <div class="type-tabs">
+        <div class="type-tab active" onclick="selectMode('friend')" id="mode-friend">友達と</div>
+        <div class="type-tab" onclick="selectMode('online')" id="mode-online">オンライン</div>
+      </div>
+      <div class="type-desc" id="mode-desc">招待コードを生成して友達を招待します。主催者がいつでも開始できます。</div>
+    </div>
+    <div class="form-group" id="player-count-group">
+      <label class="form-label">一チームの人数（友達モード）</label>
+      <select class="form-select" id="team-size">
+        <option value="1">1対1（合計2人）</option>
+        <option value="2">2対2（合計4人）</option>
+        <option value="3">3対3（合計6人）</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" style="width:100%;padding:14px" onclick="createDebate()">作成する →</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toast-container"></div>
+
+
+</body>
+</html>
